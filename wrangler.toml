@@ -1,6 +1,0 @@
-name = "xuenvibe"
-main = "worker.js"
-compatibility_date = "2026-12-10"
-
-[ai]
-binding = "AI"
