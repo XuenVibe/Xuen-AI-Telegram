@@ -1,0 +1,13 @@
+{
+  "name": "xuen-ai-telegram",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Telegram AI bot using Gemini API on Cloudflare Workers",
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "check": "node --check worker.js"
+  },
+  "devDependencies": {
+    "wrangler": "^4.50.0"
+  }
+}
