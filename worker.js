@@ -48,11 +48,11 @@ async function handleUpdate(update, env) {
   if (!text) return;
 
   if (text === "/start") {
-    await sendText(env, chatId, "Halo! Gw Xuen AI. Kirim pesan untuk mulai ngobrol.\\n\\n/start - mulai bot\\n/help - bantuan\\n/reset - hapus riwayat chat");
+    await sendText(env, chatId, "Halo! Gw Xuen AI. Kirim pesan untuk mulai ngobrol.\n\n/start - mulai bot\n/help - bantuan\n/reset - hapus riwayat chat");
     return;
   }
   if (text === "/help") {
-    await sendText(env, chatId, "Kirim pesan teks dan gw akan menjawab menggunakan Cloudflare Workers AI.\\n/reset menghapus riwayat percakapan chat ini.");
+    await sendText(env, chatId, "Kirim pesan teks dan gw akan menjawab menggunakan Cloudflare Workers AI.\n/reset menghapus riwayat percakapan chat ini.");
     return;
   }
   if (text === "/reset") {
