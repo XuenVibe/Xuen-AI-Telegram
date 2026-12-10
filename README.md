@@ -1,67 +1,74 @@
-# Xuen-AI-Telegram
+# 🤖 Ruxue AI - Telegram Bot
 
-Telegram AI assistant powered by Cloudflare Workers AI and Cloudflare Workers.
+> ⚠️ **DISCLAIMER - MOHON DIBACA DULU YA!**
+>
+> Semua ucapan toxic, kasar, dan ledekan dari bot ini **HANYA BERCANDA SAJA, MOHON JANGAN DIANGGAP SERIUS!**
+>
+> Bot ini dibuat hanya untuk seru-seruan, hiburan, dan menemani mengobrol. Bukan untuk menyakiti atau menghina siapapun.
+>
+> Jika ada kata-kata yang kurang berkenan, mohon dimaklumi ya, karena itu hanya gaya bicaranya saja. Di balik gaya toxicnya, bot ini sebenarnya peduli.
+>
+> **Anggap saja sedang bercanda dengan teman tongkrongan.**
 
-## Features
+Bot Telegram yang ramah, lucu, dan peduli. Dibuat untuk menemani mengobrol di chat pribadi maupun di grup.
 
-- Telegram webhook (no always-on server)
-- Cloudflare Workers AI responses
-- `/start`, `/help`, and `/reset`
-- Optional per-chat conversation history using Cloudflare Workers KV
-- GitHub Actions syntax check
+Jika menggunakan Bahasa Indonesia / Sunda / Jawa, bot akan menggunakan gaya toxic Sunda yang lucu.
+Jika menggunakan bahasa asing (Inggris, Jepang, Korea, dll), bot akan otomatis menjadi soft spoken dan menyesuaikan dengan bahasa kalian.
 
-## Free-tier notes
+## ✨ Fitur
 
-This project can run on Cloudflare Workers Free and Workers AI's free daily allocation, within each provider's limits. Workers AI currently includes 10,000 Neurons per day at no charge on Workers Free. When the free allocation is exhausted, inference requests fail until the daily reset; do not upgrade or add billing if you require a zero-cost setup. Check the official pricing and model availability before changing models.
+- **Toxic Mode (Bahasa Indonesia / Sunda / Jawa)**
+    - Menggunakan Bahasa Indo campur Sunda: aing, uing, sia, maneh, anjen
+    - Meledek terlebih dahulu, baru menjawab
+    - Tetap peduli seperti teman dekat jika kalian sedang curhat, lelah, atau sedih
 
-The default model is `@cf/google/gemma-4-26b-a4b-it`. If it is unavailable to the account, choose another model marked as available on the Free plan in the Cloudflare Workers AI model catalog.
+- **Soft Spoken Mode (Bahasa Asing)**
+    - Otomatis mendeteksi bahasa asing
+    - Balasan yang lembut, sopan, tenang, dan menggunakan bahasa yang sama dengan kalian
+    - Contoh: kalian chat Inggris, dibalas Inggris. Kalian chat Jepang, dibalas Jepang
 
-## Deploy from GitHub to Cloudflare
+- **Sambutan Member Baru**
+    - Otomatis menyambut member baru yang masuk ke grup
+    - Agar grup menjadi lebih ramai dan seru
 
-1. Create a free Cloudflare account.
-2. Open Workers & Pages and connect this repository: `XuenVibe/Xuen-AI-Telegram`.
-3. Use the repository root as the project directory.
-4. Build command: `None`.
-5. Deploy command: `npx wrangler deploy`.
-6. Confirm the Worker has the AI binding named `AI`. This is declared in `wrangler.toml`.
-7. In Worker Settings > Variables and Secrets, add these as **Secrets**:
-   - `TELEGRAM_BOT_TOKEN`: token from @BotFather.
-   - `TELEGRAM_WEBHOOK_SECRET`: random 32+ character value using letters, numbers, underscore, or hyphen.
-   - `SETUP_SECRET`: a separate long random value used only to register the webhook.
-8. Optional plain-text variables:
-   - `AI_MODEL`: defaults to `@cf/google/gemma-4-26b-a4b-it`.
-   - `SYSTEM_PROMPT`: custom bot instructions.
-9. Save and deploy. Open `https://YOUR-WORKER.workers.dev/` to check that the Worker is running.
-10. Register the Telegram webhook by opening `https://YOUR-WORKER.workers.dev/setup?key=YOUR_SETUP_SECRET`. A successful response contains `"ok": true`.
+- **Auto-Detect Bahasa**
+    - Tidak perlu setting apapun, bot akan memilih sendiri mau menggunakan mode toxic atau soft
 
-Do not paste secrets into GitHub files, source code, screenshots, or public chats.
+## 🚀 Cara Pakai
 
-## Optional conversation history (KV)
+1. Chat botnya di Telegram
+2. Ketik `/start` untuk memulai
+3. Langsung saja bertanya apa saja, bebas
 
-Without KV, each message is handled independently. To retain recent context:
+**Contoh chat:**
+- `halo sia, aing bingung` -> dibalas toxic Sunda
+- `hello, how are you?` -> dibalas soft Inggris
+- `こんにちは` -> dibalas soft Jepang
 
-1. In Cloudflare, create a Workers KV namespace named `XUEN_CHAT_HISTORY`.
-2. Open the Worker settings and add a KV binding:
-   - Variable name: `CHAT_HISTORY`
-   - KV namespace: `XUEN_CHAT_HISTORY`
-3. Redeploy the Worker.
+## 👥 Cara Memasukkan ke Grup
 
-The Worker stores up to 6 user/assistant turns per chat and expires history after 24 hours. KV has its own Free plan limits; requests fail when those limits are reached.
+1. Buka profil bot -> `Add to Group`
+2. Pilih grup kalian -> `Add`
+3. Jadikan bot sebagai Admin agar bisa menyambut member baru
+4. Di `@BotFather`, ketik `/setprivacy` -> pilih bot -> `Disable` agar bisa membaca chat grup
 
-## Local validation
+## 🛠️ Teknologi
 
-```bash
-npm install
-npm run check
-```
+- Python
+- Telegram Bot API
+- Pollinations AI
 
-## Credits
+## 👑 Credit
 
-- Cloudflare Workers AI: https://developers.cloudflare.com/workers-ai/
-- Telegram Bot API: https://core.telegram.org/bots/api
-- Cloudflare Workers: https://developers.cloudflare.com/workers/
-- Cloudflare Workers KV: https://developers.cloudflare.com/kv/
-- GitHub Actions: https://docs.github.com/en/actions
-- Wrangler: https://developers.cloudflare.com/workers/wrangler/
+**Dibuat oleh XuenVibe**
 
-Modded By XuenVibe
+- YouTube: [@JIRuxue-w7j](https://www.youtube.com/@JIRuxue-w7j)
+- Telegram: [Join Telegram XuenVibe](https://t.me/+WDTwERyjPqc3Yjc1)
+- GitHub: [XuenVibe](https://github.com/XuenVibe)
+
+## 📜 License
+
+Project ini dibuat untuk seru-seruan dan belajar. Silakan dipakai, tapi jangan lupa credit ke XuenVibe ya!
+
+---
+Made with 🔥 by XuenVibe
