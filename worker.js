@@ -2,6 +2,7 @@ const DEFAULT_SYSTEM_PROMPT =
   "Kamu adalah Xuen AI, asisten AI yang cerdas, jelas, santai, dan membantu. Jawab dalam bahasa yang digunakan pengguna. Jika tidak yakin, katakan dengan jujur.";
 
 const TELEGRAM_API = "https://api.telegram.org";
+const DEFAULT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 
 async function telegram(env, method, payload) {
   const response = await fetch(`${TELEGRAM_API}/bot${env.TELEGRAM_BOT_TOKEN}/${method}`, {
@@ -17,48 +18,26 @@ async function telegram(env, method, payload) {
 }
 
 async function sendText(env, chatId, text) {
-  const chunks = text.match(/[\s\S]{1,4000}/g) || ["AI belum menghasilkan jawaban."];
+  const chunks = text.match(/[\\s\\S]{1,4000}/g) || ["AI belum menghasilkan jawaban."];
   for (const chunk of chunks) {
     await telegram(env, "sendMessage", { chat_id: chatId, text: chunk });
   }
 }
 
-async function answerWithGemini(env, history, prompt) {
-  const model = env.GEMINI_MODEL || "gemini-3.5-flash-lite";
-  const contents = [
+async function answerWithCloudflareAI(env, history, prompt) {
+  const messages = [
+    { role: "system", content: env.SYSTEM_PROMPT || DEFAULT_SYSTEM_PROMPT },
     ...history,
-    { role: "user", parts: [{ text: prompt }] },
+    { role: "user", content: prompt },
   ];
-  const response = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        "x-goog-api-key": env.GEMINI_API_KEY,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: env.SYSTEM_PROMPT || DEFAULT_SYSTEM_PROMPT }],
-        },
-        contents,
-        generationConfig: { maxOutputTokens: 1200, temperature: 0.7 },
-      }),
-    },
-  );
-  const data = await response.json();
-  if (!response.ok) {
-    const message = data?.error?.message || "Gemini API gagal memproses permintaan.";
-    const error = new Error(message);
-    error.status = response.status;
-    throw error;
-  }
-  const text = (data.candidates?.[0]?.content?.parts || [])
-    .map((part) => part.text || "")
-    .join("")
-    .trim();
-  if (!text) throw new Error("Gemini tidak mengembalikan teks. Coba kirim ulang.");
-  return text;
+  const result = await env.AI.run(env.AI_MODEL || DEFAULT_MODEL, {
+    messages,
+    max_tokens: 1200,
+    temperature: 0.7,
+  });
+  const answer = (result?.response || result?.output_text || "").trim();
+  if (!answer) throw new Error("Cloudflare AI tidak mengembalikan teks. Coba kirim ulang.");
+  return answer;
 }
 
 async function handleUpdate(update, env) {
@@ -69,11 +48,11 @@ async function handleUpdate(update, env) {
   if (!text) return;
 
   if (text === "/start") {
-    await sendText(env, chatId, "Halo! Gw Xuen AI. Kirim pesan untuk mulai ngobrol.\n\n/start - mulai bot\n/help - bantuan\n/reset - hapus riwayat chat");
+    await sendText(env, chatId, "Halo! Gw Xuen AI. Kirim pesan untuk mulai ngobrol.\\n\\n/start - mulai bot\\n/help - bantuan\\n/reset - hapus riwayat chat");
     return;
   }
   if (text === "/help") {
-    await sendText(env, chatId, "Kirim pesan teks dan gw akan menjawab menggunakan Gemini.\n/reset menghapus riwayat percakapan chat ini.");
+    await sendText(env, chatId, "Kirim pesan teks dan gw akan menjawab menggunakan Cloudflare Workers AI.\\n/reset menghapus riwayat percakapan chat ini.");
     return;
   }
   if (text === "/reset") {
@@ -88,12 +67,12 @@ async function handleUpdate(update, env) {
     const history = env.CHAT_HISTORY
       ? ((await env.CHAT_HISTORY.get(chatId, "json")) || [])
       : [];
-    const answer = await answerWithGemini(env, history, text);
+    const answer = await answerWithCloudflareAI(env, history, text);
     if (env.CHAT_HISTORY) {
       const nextHistory = [
         ...history,
-        { role: "user", parts: [{ text }] },
-        { role: "model", parts: [{ text: answer }] },
+        { role: "user", content: text },
+        { role: "assistant", content: answer },
       ].slice(-12);
       await env.CHAT_HISTORY.put(chatId, JSON.stringify(nextHistory), {
         expirationTtl: 60 * 60 * 24,
@@ -103,11 +82,9 @@ async function handleUpdate(update, env) {
   } catch (error) {
     console.error("Message handling failed:", error);
     if (error.status === 429) {
-      await sendText(env, chatId, "Kuota atau batas permintaan Gemini sedang habis. Tunggu sampai kuota direset, lalu coba lagi.");
-    } else if (error.status === 403) {
-      await sendText(env, chatId, "Project Gemini ini belum mendapat akses API. Periksa status Free Tier dan akses model di Google AI Studio. Jangan aktifkan billing jika ingin tetap gratis.");
+      await sendText(env, chatId, "Kuota atau batas permintaan Cloudflare Workers AI sedang habis. Tunggu sampai kuota direset, lalu coba lagi.");
     } else {
-      await sendText(env, chatId, "Ada gangguan saat menghubungi AI. Coba lagi sebentar.");
+      await sendText(env, chatId, "Ada gangguan saat menghubungi AI. Coba lagi sebentar. Periksa Workers Logs jika masalah berlanjut.");
     }
   }
 }
@@ -138,8 +115,8 @@ export default {
     }
 
     if (request.method === "POST" && url.pathname === "/webhook") {
-      if (!env.TELEGRAM_BOT_TOKEN || !env.GEMINI_API_KEY) {
-        return new Response("Worker secrets are not configured.", { status: 500 });
+      if (!env.TELEGRAM_BOT_TOKEN || !env.AI) {
+        return new Response("Worker secrets or AI binding are not configured.", { status: 500 });
       }
       const suppliedSecret = request.headers.get("X-Telegram-Bot-Api-Secret-Token");
       if (!env.TELEGRAM_WEBHOOK_SECRET || suppliedSecret !== env.TELEGRAM_WEBHOOK_SECRET) {
