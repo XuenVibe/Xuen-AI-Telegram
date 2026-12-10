@@ -98,8 +98,14 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/setup") {
-      if (!env.SETUP_SECRET || url.searchParams.get("key") !== env.SETUP_SECRET) {
-        return new Response("Unauthorized", { status: 401 });
+      const setupKey = url.searchParams.get("key");
+      if (!env.SETUP_SECRET || setupKey !== env.SETUP_SECRET) {
+        return Response.json({
+          error: "Unauthorized",
+          setup_secret_configured: Boolean(env.SETUP_SECRET),
+          setup_key_received: Boolean(setupKey),
+          setup_key_matches: Boolean(env.SETUP_SECRET && setupKey === env.SETUP_SECRET),
+        }, { status: 401 });
       }
       if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_WEBHOOK_SECRET) {
         return new Response("Missing Telegram secrets.", { status: 500 });
