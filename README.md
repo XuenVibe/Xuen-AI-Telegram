@@ -1,38 +1,38 @@
 # Xuen-AI-Telegram
 
-Telegram AI assistant powered by the Gemini API and Cloudflare Workers.
+Telegram AI assistant powered by Cloudflare Workers AI and Cloudflare Workers.
 
 ## Features
 
 - Telegram webhook (no always-on server)
-- Gemini API responses
+- Cloudflare Workers AI responses
 - `/start`, `/help`, and `/reset`
 - Optional per-chat conversation history using Cloudflare Workers KV
 - GitHub Actions syntax check
 
 ## Free-tier notes
 
-This project is designed to run on Cloudflare Workers Free and the Gemini API Free Tier, within each provider's limits. Free access is not guaranteed for every Google account or project. Check the project's status and model quota in Google AI Studio before using it. Do not enable billing or upgrade if you require a zero-cost setup.
+This project can run on Cloudflare Workers Free and Workers AI's free daily allocation, within each provider's limits. Workers AI currently includes 10,000 Neurons per day at no charge on Workers Free. When the free allocation is exhausted, inference requests fail until the daily reset; do not upgrade or add billing if you require a zero-cost setup. Check the official pricing and model availability before changing models.
 
-If Gemini returns HTTP 429, the model/project quota is temporarily exhausted. If it returns HTTP 403, the project may not be eligible for Gemini API Free Tier or the selected model may not be available to it.
+The default model is `@cf/google/gemma-4-26b-a4b-it`. If it is unavailable to the account, choose another model marked as available on the Free plan in the Cloudflare Workers AI model catalog.
 
 ## Deploy from GitHub to Cloudflare
 
 1. Create a free Cloudflare account.
-2. Open Workers & Pages and create a Worker from the GitHub repository `XuenVibe/Xuen-AI-Telegram`.
+2. Open Workers & Pages and connect this repository: `XuenVibe/Xuen-AI-Telegram`.
 3. Use the repository root as the project directory.
-4. Build command: `npm install`.
-5. Deploy command: `npm run deploy`.
-6. In the Worker settings, add these as **Secrets**:
+4. Build command: `None`.
+5. Deploy command: `npx wrangler deploy`.
+6. Confirm the Worker has the AI binding named `AI`. This is declared in `wrangler.toml`.
+7. In Worker Settings > Variables and Secrets, add these as **Secrets**:
    - `TELEGRAM_BOT_TOKEN`: token from @BotFather.
-   - `GEMINI_API_KEY`: key from Google AI Studio.
    - `TELEGRAM_WEBHOOK_SECRET`: random 32+ character value using letters, numbers, underscore, or hyphen.
    - `SETUP_SECRET`: a separate long random value used only to register the webhook.
-7. Optional plain-text variables:
-   - `GEMINI_MODEL`: defaults to `gemini-3.5-flash-lite`. Use a model shown as available to the project in AI Studio.
+8. Optional plain-text variables:
+   - `AI_MODEL`: defaults to `@cf/google/gemma-4-26b-a4b-it`.
    - `SYSTEM_PROMPT`: custom bot instructions.
-8. Save and deploy. Open `https://YOUR-WORKER.workers.dev/` to check that the Worker is running.
-9. Register the Telegram webhook by opening `https://YOUR-WORKER.workers.dev/setup?key=YOUR_SETUP_SECRET`. A successful response contains `"ok": true`.
+9. Save and deploy. Open `https://YOUR-WORKER.workers.dev/` to check that the Worker is running.
+10. Register the Telegram webhook by opening `https://YOUR-WORKER.workers.dev/setup?key=YOUR_SETUP_SECRET`. A successful response contains `"ok": true`.
 
 Do not paste secrets into GitHub files, source code, screenshots, or public chats.
 
@@ -57,7 +57,7 @@ npm run check
 
 ## Credits
 
-- Google Gemini API: https://ai.google.dev/gemini-api/docs
+- Cloudflare Workers AI: https://developers.cloudflare.com/workers-ai/
 - Telegram Bot API: https://core.telegram.org/bots/api
 - Cloudflare Workers: https://developers.cloudflare.com/workers/
 - Cloudflare Workers KV: https://developers.cloudflare.com/kv/
