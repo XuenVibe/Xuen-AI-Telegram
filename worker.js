@@ -18,7 +18,7 @@ async function telegram(env, method, payload) {
 }
 
 async function sendText(env, chatId, text) {
-  const chunks = text.match(/[\\s\\S]{1,4000}/g) || ["AI belum menghasilkan jawaban."];
+  const chunks = text.match(/[\s\S]{1,4000}/g) || ["AI belum menghasilkan jawaban."];
   for (const chunk of chunks) {
     await telegram(env, "sendMessage", { chat_id: chatId, text: chunk });
   }
